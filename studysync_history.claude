@@ -1,0 +1,137 @@
+# STUDY_SYNC SYSTEM CONTEXT & HISTORY (.claude)
+
+This file serves as the system memory, architectural blueprint, and development history for the StudySync student application. It contains all key technical decisions, Supabase schema details, UI spacing decisions, and routing history to allow other AI agents to immediately pick up where this conversation left off.
+
+---
+
+## 🚀 1. SYSTEM ARCHITECTURE & TECH STACK
+
+- **Frontend Framework**: Next.js 15+ (App Router) with React 19.
+- **Database & Auth**: Supabase (utilizing `@supabase/ssr` for server-side auth, middleware, and API client).
+- **Styling & Design System**: 
+  - Tailwind CSS configured for base design tokens.
+  - Curated, premium custom HSL palettes (`c:\Users\gohil\Documents\Student-app\src\app\globals.css`) designed to avoid generic styling.
+  - Generous custom spacing structures (e.g. 80px section gaps, 40px login layout gaps, 16px element paddings) to prevent cramping.
+- **Real-Time Integration**: Supabase Realtime Channels used to power active messaging, room chat, and live RSVP state transitions.
+
+---
+
+## 📂 2. KEY FILES & COMPONENT DIRECTORIES
+
+### Routing & Views
+- `src/app/page.tsx`: The high-converting public landing page. Features a beautiful dark mode grid layout, fluid hero section, interactive vibe selectors, feature list, and clear CTA triggers.
+- `src/app/login/page.tsx`: Fully redesigned, spacious OTP login flow. Split-screen layout (desktop): Brand panel on the left, authentication form on the right. Large padding and spacing applied to inputs to resolve layout compression.
+- `src/app/feed/page.tsx`: The primary authenticated community dashboard. Loads active sessions directly from Supabase, incorporates search/filtering, and provides visual loading states via `SessionCardSkeleton`.
+- `src/app/create/page.tsx`: Interactive multi-step form to let students launch study sessions (online or in-person) with custom tags, subject lines, vibe triggers, and seat limits.
+- `src/app/profile/page.tsx`: Custom-tailored profile dashboard displaying user information, active stats (e.g. streak count, study hours), and past joined/created sessions.
+
+### Custom Hooks (Data & Real-time Layer)
+- `src/lib/hooks/useSessions.ts`: Handles fetching active sessions, real-time filters, and pagination.
+- `src/lib/hooks/useMessages.ts`: Subscribes to real-time database changes on the `messages` table under a specific session ID to provide instantaneous chat capabilities.
+- `src/lib/hooks/useInterest.ts`: Manages joins/leaves on study sessions, updating local state dynamically and persisting to the database.
+
+---
+
+## 🗄️ 3. DATABASE SCHEMA & POLICIES (`supabase/schema.sql`)
+
+The database is built on Supabase with row-level security (RLS) policies configured for all major interactions:
+
+```sql
+-- Profiles
+create table public.profiles (
+  id uuid references auth.users on delete cascade primary key,
+  email text not null,
+  full_name text,
+  avatar_url text,
+  major text,
+  year text,
+  bio text,
+  interests text[] default '{}',
+  study_vibes text[] default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Sessions
+create table public.sessions (
+  id uuid default gen_random_uuid() primary key,
+  host_id uuid references public.profiles(id) on delete cascade not null,
+  subject text not null,
+  topic text,
+  description text,
+  vibe text not null,
+  type text not null, -- 'in-person' | 'online'
+  location text not null,
+  date date not null,
+  start_time time not null,
+  end_time time not null,
+  max_seats integer not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Session Members (Attendees)
+create table public.session_members (
+  id uuid default gen_random_uuid() primary key,
+  session_id uuid references public.sessions(id) on delete cascade not null,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  joined_at timestamptz not null default now(),
+  unique(session_id, user_id)
+);
+
+-- Messages (Real-Time Room Chat)
+create table public.messages (
+  id uuid default gen_random_uuid() primary key,
+  session_id uuid references public.sessions(id) on delete cascade not null,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  content text not null,
+  created_at timestamptz not null default now()
+);
+```
+
+---
+
+## 📈 4. COMPREHENSIVE CHRONICLE OF DEVELOPMENT PHASES
+
+Below is the chronological log of user requests, problems identified, and the specific implementations delivered during this chat session:
+
+### Phase 1: Spacing and CSS Alignment
+* **User Request 1 & 2**: "change section spacing to 80px only 56 doesn't look good nvm" / "everything else is perfect now only this is cramped"
+* **Diagnosis**: The elements on the homepage feed and individual sections were compressed due to tight padding utilities. Standard 56px heights felt squeezed on desktop viewports.
+* **Solution**: Adjusted global styling to enforce a clean 80px vertical section spacing, giving components room to breathe and improving text readability across high-density sections. Expanded this design structure to the rest of the application.
+
+### Phase 2: Supabase Integration & Live Data Layer
+* **User Request 3 & 4**: "now that everything in home page is fine do the same for all the other pages" / "okay then lets get started with the supabase integration n all as u said"
+* **Implementation details**:
+  1. Configured `@supabase/ssr` with Next.js environment variables.
+  2. Implemented custom client hooks (`useSessions`, `useMessages`, `useInterest`) to completely migrate the frontend away from static mocks.
+  3. Redesigned the onboarding form to write directly to the `profiles` table on user creation.
+  4. Redesigned the Create Session form to insert records into the `sessions` table.
+  5. Built `SessionCardSkeleton` loaders to seamlessly transition UI states while asynchronously fetching data.
+
+### Phase 3: The Landing Page & Login Spacing Overhaul
+* **User Request 5**: "we need to change a few things first there should be a main landing page with a signup/login option secondly the css pls ffs do it right its so conjusted see the pic"
+* **Diagnosis**: The root page (`/`) previously served as a cramped login modal. Having no public landing page meant unauthenticated visitors were immediately hit with complex login fields packed tightly together.
+* **Solution**:
+  1. **New Public Landing Page (`/`)**: Engineered a beautiful landing page featuring a rich dark mode background, smooth gradient typography, live vibe pills, detailed features list, customer testimonials, and intuitive calls-to-action (CTAs).
+  2. **Spacious Login Screen (`/login`)**: Moved authentication to its own route and redesigned the form into a modern split-panel layout. Increased input padding to 16px, added a 40px gap between functional cards, implemented automated multi-box OTP validation, and separated branding from interaction.
+  3. **Middleware Routing**: Updated Next.js middleware routing so `/` and `/login` are public, while structural app pages (`/feed`, `/profile`, `/create`) automatically redirect unauthenticated users to `/login`. Logged-in users hitting public pages are automatically routed directly to their authenticated `/feed`.
+  4. **Conditional Layouts**: Created a client-side wrapper (`ConditionalLayout`) to dynamically hide the main application `Navbar` on the landing and login routes, giving them a full-width focus.
+
+### Phase 4: Git Sync & Repository Handover
+* **User Request 6**: "upload everything on my github"
+* **Action**:
+  1. Configured the local Git repository within `c:\Users\gohil\Documents\Student-app`.
+  2. Double-checked `.gitignore` rules to guarantee zero credentials, local environments (`.env.local`), or build cache (`.next/`) were leaked.
+  3. Linked the workspace to the official GitHub repository: `https://github.com/Lavya-Gohil/studysync.git`.
+  4. Pushed the repository to the primary `main` branch, delivering a clean and ready-to-develop codebase.
+
+---
+
+## 💡 5. HANDOVER GUIDANCE FOR INCOMING AGENTS
+
+When picking up development on this project, please prioritize the following considerations:
+1. **Supabase Environment**: Ensure the `.env.local` file contains the correct `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. **Database Migrations**: The `schema.sql` file located in `supabase/schema.sql` contains the definitive schema, profile-creation trigger functions, and bucket configurations. Ensure this SQL script is fully executed in the Supabase SQL editor.
+3. **Design Principle**: When styling new pages, strictly follow the custom design system established in `src/app/globals.css`. Ensure generous element spacing (at least 40px gaps for layouts, 80px for core pages) and use structured HSL colors to keep the visual design premium and responsive.
+4. **Git workflow**: Always check `git status` and commit new features logically in small, isolated commits before pushing to the `main` branch.
