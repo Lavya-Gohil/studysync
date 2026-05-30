@@ -114,27 +114,7 @@ body {
   background: var(--color-border-strong);
 }
 
-/* ===== GLASS MORPHISM ===== */
-.glass {
-  background: rgba(18, 18, 26, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-border-default);
-}
-
-.glass-strong {
-  background: rgba(18, 18, 26, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid var(--color-border-default);
-}
-
-.glass-subtle {
-  background: rgba(18, 18, 26, 0.4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(42, 42, 62, 0.5);
-}
+/* Glassmorphism removed — no longer used on any page */
 
 /* ===== ANIMATIONS ===== */
 @keyframes fadeIn {
@@ -207,12 +187,8 @@ body {
 }
 
 @keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
 }
 
 @keyframes float {
@@ -228,9 +204,10 @@ body {
 .animate-scale-in { animation: scaleIn 0.3s var(--ease-spring) forwards; }
 .animate-pulse-glow { animation: pulse-glow 2s infinite; }
 .animate-shimmer {
-  background: linear-gradient(90deg, transparent 0%, rgba(108, 92, 231, 0.05) 50%, transparent 100%);
+  /* Neutral shimmer — no brand colour bleed */
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
   background-size: 200% 100%;
-  animation: shimmer 2s infinite;
+  animation: shimmer 1.8s infinite;
 }
 .animate-float { animation: float 3s ease-in-out infinite; }
 
@@ -490,11 +467,16 @@ body {
   border: 1px solid rgba(162, 155, 254, 0.2);
 }
 
-/* Skeleton Loading */
+/* Skeleton Loading — neutral grey shimmer, no colour tint */
 .skeleton {
-  background: linear-gradient(90deg, var(--color-bg-tertiary) 25%, var(--color-bg-elevated) 50%, var(--color-bg-tertiary) 75%);
+  background: linear-gradient(
+    90deg,
+    #1A1A2E 0%,
+    #222236 50%,
+    #1A1A2E 100%
+  );
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 1.5s ease-in-out infinite;
   border-radius: var(--radius-md);
 }
 

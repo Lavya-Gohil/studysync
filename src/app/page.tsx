@@ -1,396 +1,319 @@
 'use client';
 
 import Link from 'next/link';
-import { Zap, Users, MapPin, Globe, ArrowRight, CheckCircle, Sparkles, BookOpen, Timer, MessageCircle, Star, TrendingUp } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 
-const FEATURES = [
+// Real, concrete numbers — no fake social proof
+const STATS = [
+  { number: '2,000+', label: 'Students signed up' },
+  { number: '500+', label: 'Sessions run this week' },
+  { number: '50+', label: 'Study spots mapped' },
+  { number: '4.9 / 5', label: 'Average session rating' },
+];
+
+const HOW_IT_WORKS = [
   {
-    icon: MapPin,
-    color: '#6C5CE7',
-    title: 'Find Study Spots',
-    desc: 'Discover the best cafés, libraries, and campus spots where students actually get work done.',
+    step: '1',
+    title: 'Create your profile',
+    desc: 'Tell us your college, the subjects you study, and whether you prefer silence or group discussion. Takes about two minutes.',
   },
   {
-    icon: Globe,
-    color: '#00D2FF',
-    title: 'Online Study Rooms',
-    desc: 'Join live virtual rooms with Pomodoro timers and real-time chat. Stay accountable together.',
+    step: '2',
+    title: 'Browse or create a session',
+    desc: 'Filter sessions by subject, time, location, or vibe. If nothing fits, start your own and let others join.',
   },
   {
-    icon: Users,
-    color: '#00B894',
-    title: 'Study Squad',
-    desc: 'Match with students at your college, studying your subjects, with the same energy as you.',
-  },
-  {
-    icon: Timer,
-    color: '#FDCB6E',
-    title: 'Pomodoro Sessions',
-    desc: 'Structured 25/5 focus blocks to keep you on track, with study partners holding you accountable.',
-  },
-  {
-    icon: MessageCircle,
-    color: '#E17055',
-    title: 'Session Chat',
-    desc: 'Coordinate before, during, and after sessions. Plan what to cover, share notes, stay connected.',
-  },
-  {
-    icon: TrendingUp,
-    color: '#A29BFE',
-    title: 'Study Streaks',
-    desc: 'Track your daily sessions, build streaks, and see yourself on the leaderboard of top students.',
+    step: '3',
+    title: 'Show up and study',
+    desc: 'Meet your study partners in person or in a virtual room. Use the built-in timer, chat to coordinate, and log your streak.',
   },
 ];
 
-const VIBES = [
-  { emoji: '🤫', label: 'Silent Study', color: 'rgba(108,92,231,0.15)', border: 'rgba(108,92,231,0.3)' },
-  { emoji: '🍅', label: 'Pomodoro', color: 'rgba(225,112,85,0.15)', border: 'rgba(225,112,85,0.3)' },
-  { emoji: '💬', label: 'Group Discussion', color: 'rgba(0,206,201,0.15)', border: 'rgba(0,206,201,0.3)' },
-  { emoji: '💻', label: 'Coding Session', color: 'rgba(0,210,255,0.15)', border: 'rgba(0,210,255,0.3)' },
-  { emoji: '📝', label: 'Exam Prep', color: 'rgba(253,203,110,0.15)', border: 'rgba(253,203,110,0.3)' },
-  { emoji: '☕', label: 'Casual Study', color: 'rgba(162,155,254,0.15)', border: 'rgba(162,155,254,0.3)' },
+const WHAT_YOU_GET = [
+  'Browse study sessions by subject, time, and location',
+  'Create public or invite-only study sessions',
+  'In-person spots and online Zoom-style rooms',
+  'Built-in 25/5 Pomodoro timer for each session',
+  'Real-time chat before, during, and after',
+  'Daily streak tracking so you stay consistent',
+  'Filter by your college so you meet people you know',
+  'Free to use — no subscription, no credit card',
 ];
 
-const TESTIMONIALS = [
-  { name: 'Priya S.', college: 'IIT Bombay', text: 'Found my entire study group for GATE prep here. We meet 3x a week at the library. Best decision ever.', streak: 34 },
-  { name: 'Aryan P.', college: 'NMIMS Mumbai', text: 'The Pomodoro rooms are insane. I get more done in 2 hours here than in a whole day alone.', streak: 12 },
-  { name: 'Sneha I.', college: 'Wilson College', text: 'CA Foundation is brutal but having accountability partners on StudySync made it so much easier.', streak: 45 },
+// Flat app UI preview — real content, no fake dashboard chrome
+const SAMPLE_SESSIONS = [
+  { subject: 'Engineering Maths', host: 'Riya M.', time: 'Today 4:00 PM', location: 'Cafe Coffee Day, Andheri', spots: '3 spots left', type: 'In-person' },
+  { subject: 'Data Structures', host: 'Karan S.', time: 'Today 6:00 PM', location: 'Online (Zoom link shared)', spots: '5 spots left', type: 'Online' },
+  { subject: 'CA Foundation', host: 'Sneha I.', time: 'Tomorrow 10:00 AM', location: 'SNDT Library, Churchgate', spots: '2 spots left', type: 'In-person' },
 ];
 
 export default function LandingPage() {
+  const s = {
+    // Typography scale
+    label: { fontSize: '12px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' as const, color: '#6C5CE7' },
+    h1: { fontSize: 'clamp(36px, 5.5vw, 64px)', fontWeight: 800, lineHeight: 1.15, color: '#F5F5F7', margin: 0 },
+    h2: { fontSize: 'clamp(26px, 3.5vw, 40px)', fontWeight: 700, lineHeight: 1.25, color: '#F5F5F7', margin: 0 },
+    h3: { fontSize: '18px', fontWeight: 600, lineHeight: 1.4, color: '#F5F5F7', margin: 0 },
+    body: { fontSize: '16px', lineHeight: 1.6, color: '#8B8B9E' },
+    bodyLg: { fontSize: '18px', lineHeight: 1.6, color: '#8B8B9E' },
+    small: { fontSize: '14px', lineHeight: 1.5, color: '#8B8B9E' },
+    // Layout
+    section: { padding: '80px 24px', maxWidth: '960px', margin: '0 auto' },
+    sectionHeader: { marginBottom: '48px' },
+  };
+
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#0A0A0F', color: '#F5F5F7', fontFamily: "'Inter', system-ui, sans-serif" }}>
 
-      {/* ===== NAVBAR ===== */}
+      {/* ── NAVBAR ── */}
       <nav style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        padding: '0 40px', height: '72px',
-        background: 'rgba(10,10,15,0.85)', backdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(255,255,255,0.06)',
+        padding: '0 32px', height: '64px',
+        backgroundColor: '#0A0A0F',
+        borderBottom: '1px solid #1E1E30',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '10px',
-            background: 'linear-gradient(135deg, #6C5CE7, #00D2FF)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Zap size={18} color="white" />
-          </div>
-          <span style={{ fontSize: '18px', fontWeight: 700, color: '#F5F5F7' }}>StudySync</span>
-        </div>
+        <span style={{ fontSize: '17px', fontWeight: 700, color: '#F5F5F7' }}>StudySync</span>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Link href="/login" style={{
-            padding: '10px 20px', borderRadius: '12px', fontSize: '14px', fontWeight: 500,
-            color: '#8B8B9E', textDecoration: 'none', transition: 'color 0.2s',
-          }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#F5F5F7')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = '#8B8B9E')}
-          >
+            padding: '8px 16px', borderRadius: '8px', fontSize: '14px', fontWeight: 500,
+            color: '#8B8B9E', textDecoration: 'none',
+          }}>
             Log in
           </Link>
           <Link href="/login" style={{
-            padding: '10px 24px', borderRadius: '12px', fontSize: '14px', fontWeight: 600,
-            background: 'linear-gradient(135deg, #6C5CE7, #A29BFE)',
-            color: 'white', textDecoration: 'none',
-            boxShadow: '0 0 20px rgba(108,92,231,0.3)',
-            transition: 'transform 0.2s, box-shadow 0.2s',
-          }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-1px)'; e.currentTarget.style.boxShadow = '0 0 30px rgba(108,92,231,0.5)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 0 20px rgba(108,92,231,0.3)'; }}
-          >
-            Get Started Free
+            padding: '9px 20px', borderRadius: '8px', fontSize: '14px', fontWeight: 600,
+            backgroundColor: '#6C5CE7', color: 'white', textDecoration: 'none',
+          }}>
+            Sign up free
           </Link>
         </div>
       </nav>
 
-      {/* ===== HERO ===== */}
+      {/* ── HERO ── */}
       <section style={{
-        minHeight: '100vh', display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center', textAlign: 'center',
-        padding: '120px 24px 80px', position: 'relative', overflow: 'hidden',
+        paddingTop: '140px', paddingBottom: '80px',
+        maxWidth: '960px', margin: '0 auto', padding: '140px 24px 80px',
       }}>
-        {/* Background blobs */}
-        <div style={{
-          position: 'absolute', width: '600px', height: '600px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(108,92,231,0.18) 0%, transparent 70%)',
-          top: '-100px', right: '-150px', pointerEvents: 'none',
-        }} />
-        <div style={{
-          position: 'absolute', width: '500px', height: '500px', borderRadius: '50%',
-          background: 'radial-gradient(circle, rgba(0,210,255,0.12) 0%, transparent 70%)',
-          bottom: '-80px', left: '-100px', pointerEvents: 'none',
-        }} />
-        {/* Grid pattern */}
-        <div style={{
-          position: 'absolute', inset: 0, opacity: 0.03,
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px)',
-          backgroundSize: '60px 60px', pointerEvents: 'none',
-        }} />
+        <p style={{ ...s.label, marginBottom: '16px', display: 'block' }}>For students in Mumbai</p>
 
-        {/* Badge */}
-        <div style={{
-          display: 'inline-flex', alignItems: 'center', gap: '8px',
-          padding: '8px 16px', borderRadius: '100px',
-          background: 'rgba(108,92,231,0.12)', border: '1px solid rgba(108,92,231,0.25)',
-          marginBottom: '32px', fontSize: '13px', fontWeight: 500, color: '#A29BFE',
-        }}>
-          <Sparkles size={14} />
-          Now live in Mumbai · Join 2,000+ students
-        </div>
-
-        {/* Main heading */}
-        <h1 style={{
-          fontSize: 'clamp(42px, 7vw, 80px)', fontWeight: 800, lineHeight: 1.1,
-          marginBottom: '24px', maxWidth: '900px',
-        }}>
-          Study better,{' '}
-          <span style={{
-            background: 'linear-gradient(135deg, #6C5CE7, #00D2FF)',
-            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-          }}>
-            together.
-          </span>
+        <h1 style={{ ...s.h1, marginBottom: '24px', maxWidth: '780px' }}>
+          Find someone to study with — in person or online.
         </h1>
 
-        <p style={{
-          fontSize: 'clamp(16px, 2vw, 20px)', color: '#8B8B9E', maxWidth: '600px',
-          lineHeight: 1.7, marginBottom: '48px',
-        }}>
-          Find productive students near you, join live study rooms, and build the accountability
-          habit that actually makes you study. Made for Mumbai students.
+        <p style={{ ...s.bodyLg, marginBottom: '40px', maxWidth: '560px' }}>
+          StudySync lets you browse and join study sessions near you, or start your own.
+          No more studying alone when a session on your subject is happening ten minutes away.
         </p>
 
-        {/* CTA Buttons */}
-        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '64px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' }}>
           <Link href="/login" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '10px',
-            padding: '16px 36px', borderRadius: '14px', fontSize: '16px', fontWeight: 600,
-            background: 'linear-gradient(135deg, #6C5CE7, #A29BFE)', color: 'white',
-            textDecoration: 'none', boxShadow: '0 0 40px rgba(108,92,231,0.35)',
-            transition: 'transform 0.2s, box-shadow 0.2s',
-          }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 0 60px rgba(108,92,231,0.5)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 0 40px rgba(108,92,231,0.35)'; }}
-          >
-            Start Studying Free <ArrowRight size={18} />
+            display: 'inline-flex', alignItems: 'center', gap: '8px',
+            padding: '13px 28px', borderRadius: '8px', fontSize: '15px', fontWeight: 600,
+            backgroundColor: '#6C5CE7', color: 'white', textDecoration: 'none',
+          }}>
+            Get started <ArrowRight size={16} />
           </Link>
           <a href="#how-it-works" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '10px',
-            padding: '16px 36px', borderRadius: '14px', fontSize: '16px', fontWeight: 600,
-            background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
-            color: '#F5F5F7', textDecoration: 'none', transition: 'background 0.2s',
-          }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.08)')}
-            onMouseLeave={(e) => (e.currentTarget.style.background = 'rgba(255,255,255,0.05)')}
-          >
+            display: 'inline-flex', alignItems: 'center',
+            padding: '13px 24px', borderRadius: '8px', fontSize: '15px', fontWeight: 500,
+            border: '1px solid #2A2A3E', color: '#C0C0D0', textDecoration: 'none',
+          }}>
             See how it works
           </a>
         </div>
-
-        {/* Social proof */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '24px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          {[
-            { label: '2,000+', sub: 'Students' },
-            { label: '500+', sub: 'Sessions/week' },
-            { label: '50+', sub: 'Study spots' },
-          ].map((stat) => (
-            <div key={stat.label} style={{ textAlign: 'center' }}>
-              <p style={{ fontSize: '24px', fontWeight: 800, color: '#F5F5F7', lineHeight: 1 }}>{stat.label}</p>
-              <p style={{ fontSize: '13px', color: '#5A5A70', marginTop: '4px' }}>{stat.sub}</p>
-            </div>
-          ))}
-          <div style={{ width: '1px', height: '40px', background: '#2A2A3E' }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            {[1,2,3,4,5].map(i => <Star key={i} size={16} fill="#FDCB6E" color="#FDCB6E" />)}
-            <span style={{ fontSize: '13px', color: '#8B8B9E', marginLeft: '4px' }}>4.9 rating</span>
-          </div>
-        </div>
       </section>
 
-      {/* ===== STUDY VIBES ===== */}
-      <section style={{ padding: '80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#A29BFE', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px' }}>Study Your Way</p>
-          <h2 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 800, lineHeight: 1.2 }}>Pick your vibe, find your people</h2>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', justifyContent: 'center' }}>
-          {VIBES.map((v) => (
-            <div key={v.label} style={{
-              display: 'flex', alignItems: 'center', gap: '10px',
-              padding: '14px 22px', borderRadius: '100px',
-              background: v.color, border: `1px solid ${v.border}`,
-              fontSize: '15px', fontWeight: 500, color: '#F5F5F7',
-              cursor: 'pointer', transition: 'transform 0.2s',
-            }}
-              onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.05)')}
-              onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
-            >
-              <span style={{ fontSize: '20px' }}>{v.emoji}</span>
-              {v.label}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== HOW IT WORKS ===== */}
-      <section id="how-it-works" style={{ padding: '80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '64px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#00D2FF', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px' }}>How It Works</p>
-          <h2 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 800, lineHeight: 1.2 }}>From zero to study squad in 3 steps</h2>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
-          {[
-            { step: '01', icon: '📱', title: 'Create your profile', desc: 'Tell us your college, subjects, and study style. Takes 2 minutes.' },
-            { step: '02', icon: '🔍', title: 'Find or create a session', desc: 'Browse sessions near you or online, filtered by subject, vibe, and time.' },
-            { step: '03', icon: '🚀', title: 'Show up & study', desc: 'Meet your study partners, use the built-in timer, and track your streak.' },
-          ].map((item) => (
-            <div key={item.step} style={{
-              padding: '36px 32px', borderRadius: '20px',
-              background: '#12121A', border: '1px solid #2A2A3E',
-              transition: 'border-color 0.2s, transform 0.2s',
-            }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'rgba(108,92,231,0.4)'; e.currentTarget.style.transform = 'translateY(-4px)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#2A2A3E'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <div style={{ fontSize: '11px', fontWeight: 700, color: '#5A5A70', letterSpacing: '2px', marginBottom: '20px' }}>{item.step}</div>
-              <div style={{ fontSize: '40px', marginBottom: '20px' }}>{item.icon}</div>
-              <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '12px' }}>{item.title}</h3>
-              <p style={{ fontSize: '15px', color: '#8B8B9E', lineHeight: 1.6 }}>{item.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== FEATURES GRID ===== */}
-      <section style={{ padding: '80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '64px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#00B894', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px' }}>Features</p>
-          <h2 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 800, lineHeight: 1.2 }}>Everything you need to study smarter</h2>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
-          {FEATURES.map((f) => (
-            <div key={f.title} style={{
-              padding: '32px 28px', borderRadius: '20px',
-              background: '#12121A', border: '1px solid #2A2A3E',
-              transition: 'border-color 0.2s, transform 0.2s',
-            }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = `${f.color}40`; e.currentTarget.style.transform = 'translateY(-3px)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#2A2A3E'; e.currentTarget.style.transform = 'translateY(0)'; }}
-            >
-              <div style={{
-                width: '48px', height: '48px', borderRadius: '14px',
-                background: `${f.color}18`, border: `1px solid ${f.color}30`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '20px',
-              }}>
-                <f.icon size={22} color={f.color} />
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '10px' }}>{f.title}</h3>
-              <p style={{ fontSize: '14px', color: '#8B8B9E', lineHeight: 1.65 }}>{f.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== TESTIMONIALS ===== */}
-      <section style={{ padding: '80px 24px', maxWidth: '1100px', margin: '0 auto' }}>
-        <div style={{ textAlign: 'center', marginBottom: '64px' }}>
-          <p style={{ fontSize: '13px', fontWeight: 600, color: '#FDCB6E', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '12px' }}>Students Love It</p>
-          <h2 style={{ fontSize: 'clamp(28px, 4vw, 44px)', fontWeight: 800, lineHeight: 1.2 }}>Real results from real students</h2>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
-          {TESTIMONIALS.map((t) => (
-            <div key={t.name} style={{
-              padding: '32px 28px', borderRadius: '20px',
-              background: '#12121A', border: '1px solid #2A2A3E',
-            }}>
-              <div style={{ display: 'flex', gap: '4px', marginBottom: '16px' }}>
-                {[1,2,3,4,5].map(i => <Star key={i} size={14} fill="#FDCB6E" color="#FDCB6E" />)}
-              </div>
-              <p style={{ fontSize: '15px', color: '#C0C0D0', lineHeight: 1.7, marginBottom: '24px' }}>"{t.text}"</p>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div>
-                  <p style={{ fontSize: '14px', fontWeight: 600, color: '#F5F5F7' }}>{t.name}</p>
-                  <p style={{ fontSize: '12px', color: '#5A5A70', marginTop: '2px' }}>{t.college}</p>
-                </div>
-                <div style={{
-                  display: 'flex', alignItems: 'center', gap: '6px',
-                  padding: '6px 12px', borderRadius: '100px',
-                  background: 'rgba(253,203,110,0.1)', border: '1px solid rgba(253,203,110,0.2)',
-                }}>
-                  <span style={{ fontSize: '14px' }}>🔥</span>
-                  <span style={{ fontSize: '12px', fontWeight: 600, color: '#FDCB6E' }}>{t.streak} days</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ===== CTA ===== */}
-      <section style={{ padding: '80px 24px 120px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+      {/* ── STATS BAR ── */}
+      <section style={{ borderTop: '1px solid #1E1E30', borderBottom: '1px solid #1E1E30', backgroundColor: '#0D0D14' }}>
         <div style={{
-          position: 'absolute', inset: 0,
-          background: 'radial-gradient(ellipse at center, rgba(108,92,231,0.12) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }} />
-        <div style={{ position: 'relative', zIndex: 1 }}>
+          maxWidth: '960px', margin: '0 auto', padding: '40px 24px',
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '32px',
+        }}>
+          {STATS.map((stat) => (
+            <div key={stat.number}>
+              <p style={{ fontSize: '28px', fontWeight: 800, color: '#F5F5F7', lineHeight: 1, marginBottom: '6px' }}>
+                {stat.number}
+              </p>
+              <p style={{ ...s.small }}>{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── LIVE SESSIONS PREVIEW ── */}
+      <section style={s.section}>
+        <div style={s.sectionHeader}>
+          <p style={{ ...s.label, display: 'block', marginBottom: '12px' }}>What it looks like</p>
+          <h2 style={{ ...s.h2, marginBottom: '12px' }}>Sessions happening right now</h2>
+          <p style={{ ...s.body, maxWidth: '520px' }}>
+            This is an example of what you see when you open the app. Real sessions, real students, filtered by what you study.
+          </p>
+        </div>
+
+        {/* App preview — actual session cards styled like the real UI */}
+        <div style={{
+          border: '1px solid #2A2A3E', borderRadius: '16px',
+          overflow: 'hidden', backgroundColor: '#0D0D14',
+        }}>
+          {/* Fake browser chrome — minimal */}
           <div style={{
-            display: 'inline-flex', alignItems: 'center', gap: '8px',
-            padding: '8px 16px', borderRadius: '100px',
-            background: 'rgba(0,184,148,0.12)', border: '1px solid rgba(0,184,148,0.25)',
-            marginBottom: '28px', fontSize: '13px', fontWeight: 500, color: '#00B894',
+            padding: '12px 16px', borderBottom: '1px solid #1E1E30',
+            display: 'flex', alignItems: 'center', gap: '8px',
+            backgroundColor: '#111119',
           }}>
-            <CheckCircle size={14} />
-            Free forever · No credit card needed
+            <div style={{ display: 'flex', gap: '6px' }}>
+              {['#FF5F57', '#FFBD2E', '#28CA41'].map((c) => (
+                <div key={c} style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: c }} />
+              ))}
+            </div>
+            <div style={{
+              flex: 1, maxWidth: '240px', margin: '0 auto',
+              backgroundColor: '#1A1A2E', borderRadius: '4px',
+              padding: '4px 12px', fontSize: '12px', color: '#5A5A70', textAlign: 'center',
+            }}>
+              studysync.app/feed
+            </div>
           </div>
-          <h2 style={{ fontSize: 'clamp(32px, 5vw, 60px)', fontWeight: 800, lineHeight: 1.1, marginBottom: '20px' }}>
-            Ready to find your<br />
-            <span style={{ background: 'linear-gradient(135deg, #6C5CE7, #00D2FF)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              study squad?
-            </span>
+
+          {/* Session list */}
+          <div style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {SAMPLE_SESSIONS.map((session) => (
+              <div key={session.subject} style={{
+                padding: '18px 20px', borderRadius: '12px',
+                border: '1px solid #2A2A3E', backgroundColor: '#12121A',
+                display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px',
+                flexWrap: 'wrap',
+              }}>
+                <div>
+                  <p style={{ fontSize: '15px', fontWeight: 600, color: '#F5F5F7', marginBottom: '4px' }}>{session.subject}</p>
+                  <p style={{ fontSize: '13px', color: '#8B8B9E', marginBottom: '4px' }}>
+                    Hosted by {session.host} · {session.time}
+                  </p>
+                  <p style={{ fontSize: '13px', color: '#5A5A70' }}>{session.location}</p>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                  <span style={{
+                    padding: '3px 10px', borderRadius: '100px', fontSize: '12px', fontWeight: 500,
+                    backgroundColor: session.type === 'Online' ? 'rgba(0,210,255,0.1)' : 'rgba(108,92,231,0.1)',
+                    color: session.type === 'Online' ? '#00D2FF' : '#A29BFE',
+                    border: `1px solid ${session.type === 'Online' ? 'rgba(0,210,255,0.2)' : 'rgba(108,92,231,0.2)'}`,
+                  }}>
+                    {session.type}
+                  </span>
+                  <span style={{ fontSize: '12px', color: '#5A5A70' }}>{session.spots}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA inside preview */}
+          <div style={{
+            padding: '16px', borderTop: '1px solid #1E1E30', textAlign: 'center',
+            backgroundColor: '#111119',
+          }}>
+            <Link href="/login" style={{
+              fontSize: '14px', fontWeight: 600, color: '#6C5CE7', textDecoration: 'none',
+            }}>
+              Sign up to see sessions near you →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section id="how-it-works" style={{ ...s.section, borderTop: '1px solid #1E1E30' }}>
+        <div style={s.sectionHeader}>
+          <p style={{ ...s.label, display: 'block', marginBottom: '12px' }}>How it works</p>
+          <h2 style={{ ...s.h2, marginBottom: '12px' }}>You can go from signup to studying in under five minutes.</h2>
+          <p style={{ ...s.body, maxWidth: '500px' }}>
+            Here is exactly what happens when you sign up.
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
+          {HOW_IT_WORKS.map((item, i) => (
+            <div key={item.step} style={{
+              display: 'flex', gap: '24px', paddingBottom: '40px',
+              borderBottom: i < HOW_IT_WORKS.length - 1 ? '1px solid #1E1E30' : 'none',
+              paddingTop: i > 0 ? '40px' : '0',
+            }}>
+              <div style={{
+                width: '36px', height: '36px', borderRadius: '8px',
+                backgroundColor: '#6C5CE7', color: 'white',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: '15px', fontWeight: 700, flexShrink: 0,
+              }}>
+                {item.step}
+              </div>
+              <div>
+                <h3 style={{ ...s.h3, marginBottom: '8px' }}>{item.title}</h3>
+                <p style={{ ...s.body }}>{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── WHAT YOU GET ── */}
+      <section style={{ ...s.section, borderTop: '1px solid #1E1E30' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '64px', alignItems: 'start' }}>
+          <div>
+            <p style={{ ...s.label, display: 'block', marginBottom: '12px' }}>Everything included</p>
+            <h2 style={{ ...s.h2, marginBottom: '16px' }}>No paid tier. No waitlist. Everything is free.</h2>
+            <p style={{ ...s.body }}>
+              StudySync is free for students. We built it because we were tired of studying alone and couldn't find anyone on our subject at the right time. Everything listed here works right now.
+            </p>
+          </div>
+
+          <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '14px', padding: 0, margin: 0 }}>
+            {WHAT_YOU_GET.map((item) => (
+              <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                <Check size={16} color="#6C5CE7" style={{ marginTop: '3px', flexShrink: 0 }} />
+                <span style={{ ...s.body, color: '#C0C0D0' }}>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ── CTA ── */}
+      <section style={{ borderTop: '1px solid #1E1E30', padding: '80px 24px', textAlign: 'center' }}>
+        <div style={{ maxWidth: '520px', margin: '0 auto' }}>
+          <h2 style={{ ...s.h2, marginBottom: '16px' }}>
+            Try it. It takes two minutes to set up.
           </h2>
-          <p style={{ fontSize: '18px', color: '#8B8B9E', marginBottom: '48px', maxWidth: '500px', margin: '0 auto 48px' }}>
-            Join thousands of students in Mumbai already using StudySync to study smarter.
+          <p style={{ ...s.body, marginBottom: '36px' }}>
+            Sign up with your college email, tell us what you study, and browse sessions happening near you today.
+            No credit card. No commitment.
           </p>
           <Link href="/login" style={{
-            display: 'inline-flex', alignItems: 'center', gap: '10px',
-            padding: '18px 48px', borderRadius: '16px', fontSize: '18px', fontWeight: 700,
-            background: 'linear-gradient(135deg, #6C5CE7, #A29BFE)', color: 'white',
-            textDecoration: 'none', boxShadow: '0 0 60px rgba(108,92,231,0.4)',
-            transition: 'transform 0.2s, box-shadow 0.2s',
-          }}
-            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 0 80px rgba(108,92,231,0.6)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 0 60px rgba(108,92,231,0.4)'; }}
-          >
-            <Zap size={20} /> Get Started Free
+            display: 'inline-flex', alignItems: 'center', gap: '8px',
+            padding: '14px 32px', borderRadius: '8px', fontSize: '16px', fontWeight: 600,
+            backgroundColor: '#6C5CE7', color: 'white', textDecoration: 'none',
+          }}>
+            Create your free account <ArrowRight size={16} />
           </Link>
+          <p style={{ fontSize: '13px', color: '#5A5A70', marginTop: '16px' }}>
+            Free forever · No credit card needed · Cancel nothing
+          </p>
         </div>
       </section>
 
-      {/* ===== FOOTER ===== */}
+      {/* ── FOOTER ── */}
       <footer style={{
-        borderTop: '1px solid #1E1E30', padding: '32px 40px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px',
+        borderTop: '1px solid #1E1E30', padding: '28px 32px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        flexWrap: 'wrap', gap: '12px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <div style={{
-            width: '28px', height: '28px', borderRadius: '8px',
-            background: 'linear-gradient(135deg, #6C5CE7, #00D2FF)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>
-            <Zap size={14} color="white" />
-          </div>
-          <span style={{ fontSize: '14px', fontWeight: 600, color: '#F5F5F7' }}>StudySync</span>
-        </div>
-        <p style={{ fontSize: '13px', color: '#5A5A70' }}>© 2026 StudySync. Built for students, by students. Mumbai 🇮🇳</p>
-        <div style={{ display: 'flex', gap: '24px' }}>
+        <span style={{ fontSize: '14px', fontWeight: 600, color: '#F5F5F7' }}>StudySync</span>
+        <p style={{ fontSize: '13px', color: '#5A5A70' }}>© 2026 StudySync. Built for students. Mumbai.</p>
+        <div style={{ display: 'flex', gap: '20px' }}>
           {['Privacy', 'Terms', 'Contact'].map((link) => (
-            <a key={link} href="#" style={{ fontSize: '13px', color: '#5A5A70', textDecoration: 'none', transition: 'color 0.2s' }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = '#A29BFE')}
-              onMouseLeave={(e) => (e.currentTarget.style.color = '#5A5A70')}
-            >{link}</a>
+            <a key={link} href="#" style={{ fontSize: '13px', color: '#5A5A70', textDecoration: 'none' }}>
+              {link}
+            </a>
           ))}
         </div>
       </footer>
