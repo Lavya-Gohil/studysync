@@ -91,7 +91,7 @@ export default function FeedFilters({
                   : 'bg-bg-secondary text-text-secondary border border-border-default hover:bg-bg-tertiary'
               )}
             >
-              <span>{vibe.emoji}</span>
+              {vibe.value === 'pomodoro' && <span>{vibe.emoji}</span>}
               <span>{vibe.label}</span>
             </button>
           ))}

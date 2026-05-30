@@ -18,6 +18,8 @@ export const MOCK_USERS: User[] = [
     avatar_url: null,
     student_id_url: null,
     verification_status: 'verified',
+    status: 'active',
+    last_seen: new Date().toISOString(),
     study_streak: 12,
     completed_sessions: 28,
     onboarding_complete: true,
@@ -40,6 +42,8 @@ export const MOCK_USERS: User[] = [
     avatar_url: null,
     student_id_url: null,
     verification_status: 'verified',
+    status: 'active',
+    last_seen: new Date().toISOString(),
     study_streak: 34,
     completed_sessions: 56,
     onboarding_complete: true,
@@ -62,6 +66,8 @@ export const MOCK_USERS: User[] = [
     avatar_url: null,
     student_id_url: null,
     verification_status: 'verified',
+    status: 'active',
+    last_seen: new Date().toISOString(),
     study_streak: 7,
     completed_sessions: 15,
     onboarding_complete: true,
@@ -84,6 +90,8 @@ export const MOCK_USERS: User[] = [
     avatar_url: null,
     student_id_url: null,
     verification_status: 'verified',
+    status: 'dnd',
+    last_seen: new Date().toISOString(),
     study_streak: 21,
     completed_sessions: 42,
     onboarding_complete: true,
@@ -106,6 +114,8 @@ export const MOCK_USERS: User[] = [
     avatar_url: null,
     student_id_url: null,
     verification_status: 'verified',
+    status: 'active',
+    last_seen: new Date().toISOString(),
     study_streak: 18,
     completed_sessions: 35,
     onboarding_complete: true,
@@ -128,6 +138,8 @@ export const MOCK_USERS: User[] = [
     avatar_url: null,
     student_id_url: null,
     verification_status: 'verified',
+    status: 'active',
+    last_seen: new Date().toISOString(),
     study_streak: 45,
     completed_sessions: 62,
     onboarding_complete: true,
@@ -135,7 +147,6 @@ export const MOCK_USERS: User[] = [
     updated_at: '2026-05-27T10:00:00Z',
   },
 ];
-
 
 // Current logged-in user
 export const CURRENT_USER = MOCK_USERS[0];

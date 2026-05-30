@@ -15,6 +15,8 @@ export interface User {
   avatar_url: string | null;
   student_id_url: string | null;
   verification_status: 'pending' | 'verified' | 'rejected' | 'none';
+  status: 'active' | 'dnd' | 'invisible';
+  last_seen: string;
   study_streak: number;
   completed_sessions: number;
   onboarding_complete: boolean;

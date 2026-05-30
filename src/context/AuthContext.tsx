@@ -12,6 +12,7 @@ interface AuthContextType {
   loading: boolean;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
+  setStatus: (s: 'active' | 'dnd' | 'invisible') => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -20,6 +21,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   refreshProfile: async () => {},
   signOut: async () => {},
+  setStatus: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -42,7 +44,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabaseUser) await fetchProfile(supabaseUser.id);
   };
 
+  const pingLastSeen = async (userId: string) => {
+    await supabase
+      .from('profiles')
+      .update({ last_seen: new Date().toISOString(), status: 'active' })
+      .eq('id', userId)
+      .eq('status', 'active'); // only ping if not manually set to dnd/invisible
+  };
+
+  const setStatus = async (s: 'active' | 'dnd' | 'invisible') => {
+    if (!supabaseUser) return;
+    await supabase.from('profiles').update({ status: s }).eq('id', supabaseUser.id);
+    setProfile(prev => prev ? { ...prev, status: s } : prev);
+  };
+
   const signOut = async () => {
+    if (supabaseUser) {
+      await supabase.from('profiles')
+        .update({ status: 'invisible', last_seen: new Date().toISOString() })
+        .eq('id', supabaseUser.id);
+    }
     await supabase.auth.signOut();
     setSupabaseUser(null);
     setProfile(null);
@@ -52,7 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth.getUser().then(({ data: { user } }) => {
       setSupabaseUser(user);
-      if (user) fetchProfile(user.id);
+      if (user) {
+        fetchProfile(user.id);
+        pingLastSeen(user.id);
+      }
       setLoading(false);
     });
 
@@ -62,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSupabaseUser(user);
         if (user) {
           await fetchProfile(user.id);
+          await pingLastSeen(user.id);
         } else {
           setProfile(null);
         }
@@ -73,11 +98,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Heartbeat: update last_seen every 2 minutes while tab is open
+  useEffect(() => {
+    if (!supabaseUser) return;
+    const interval = setInterval(() => pingLastSeen(supabaseUser.id), 2 * 60 * 1000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [supabaseUser]);
+
   return (
-    <AuthContext.Provider value={{ supabaseUser, profile, loading, refreshProfile, signOut }}>
+    <AuthContext.Provider value={{ supabaseUser, profile, loading, refreshProfile, signOut, setStatus }}>
       {children}
     </AuthContext.Provider>
   );
 }
 
 export const useAuth = () => useContext(AuthContext);
+
