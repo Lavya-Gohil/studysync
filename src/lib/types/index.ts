@@ -3,16 +3,21 @@ export interface User {
   id: string;
   email: string;
   full_name: string;
-  age: number;
+  age: number | null;
+  dob: string | null;
+  country: string;
+  state_region: string;
   college: string;
   course: string;
-  year_of_study: number;
+  year_of_study: number | null;
   subjects: string[];
   bio: string;
   avatar_url: string | null;
+  student_id_url: string | null;
   verification_status: 'pending' | 'verified' | 'rejected' | 'none';
   study_streak: number;
   completed_sessions: number;
+  onboarding_complete: boolean;
   created_at: string;
   updated_at: string;
 }

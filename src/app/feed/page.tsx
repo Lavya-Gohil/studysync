@@ -15,12 +15,17 @@ export default function HomePage() {
   const [activeType, setActiveType] = useState<SessionType | 'both'>('both');
   const [activeVibe, setActiveVibe] = useState<StudyVibe | null>(null);
 
+  const { profile } = useAuth();
+
+  const location = profile?.country ? {
+    country: profile.country,
+    state_region: profile.state_region,
+  } : undefined;
+
   const { sessions, loading } = useSessions({
     session_type: activeType,
     study_vibe: activeVibe ?? undefined,
-  });
-
-  const { profile } = useAuth();
+  }, location);
 
   const activeSessions = sessions.filter((s) => s.status === 'active');
   const upcomingSessions = sessions.filter((s) => s.status === 'upcoming');
@@ -67,7 +72,9 @@ export default function HomePage() {
               <div className="flex items-center gap-2 rounded-xl bg-white/5 border border-border-subtle" style={{ padding: '10px 18px' }}>
                 <MapPin size={14} className="text-success" />
                 <span className="text-sm font-medium text-text-primary">
-                  Mumbai, India
+                  {profile?.state_region && profile?.country
+                    ? `${profile.state_region}, ${profile.country}`
+                    : 'Location not set'}
                 </span>
               </div>
             </div>
@@ -162,13 +169,15 @@ export default function HomePage() {
         ) : (
           <div className="text-center" style={{ padding: '80px 0' }}>
             <div className="w-16 h-16 rounded-2xl bg-bg-secondary border border-border-default flex items-center justify-center mx-auto mb-4">
-              <Sparkles size={24} className="text-text-tertiary" />
+              <MapPin size={24} className="text-text-tertiary" />
             </div>
             <h3 className="text-base font-semibold text-text-primary mb-1">
-              No sessions found
+              No sessions in your area yet
             </h3>
             <p className="text-sm text-text-secondary">
-              Be the first! Create a study session.
+              {profile?.state_region
+                ? `No upcoming sessions in ${profile.state_region}. Be the first to create one!`
+                : 'Create a session and be the first in your area.'}
             </p>
           </div>
         )}

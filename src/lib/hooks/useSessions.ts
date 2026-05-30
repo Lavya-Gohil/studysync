@@ -4,7 +4,12 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { type StudySession, type SessionFilters } from '@/lib/types';
 
-export function useSessions(filters?: SessionFilters) {
+interface LocationFilter {
+  country?: string;
+  state_region?: string;
+}
+
+export function useSessions(filters?: SessionFilters, location?: LocationFilter) {
   const [sessions, setSessions] = useState<StudySession[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +31,16 @@ export function useSessions(filters?: SessionFilters) {
       .in('status', ['upcoming', 'active'])
       .order('created_at', { ascending: false });
 
+    // Location-based filtering (mirrors the RLS policy but lets us show
+    // a nice "no sessions in your area" message rather than an empty list)
+    if (location?.country) {
+      query = query.eq('country', location.country);
+    }
+    if (location?.state_region) {
+      query = query.eq('state_region', location.state_region);
+    }
+
+    // Regular filters
     if (filters?.session_type && filters.session_type !== 'both') {
       query = query.eq('session_type', filters.session_type);
     }
@@ -48,19 +63,14 @@ export function useSessions(filters?: SessionFilters) {
   useEffect(() => {
     fetchSessions();
 
-    // Real-time subscription for new/updated sessions
     const channel = supabase
       .channel('sessions-feed')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'sessions' },
-        () => fetchSessions()
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, () => fetchSessions())
       .subscribe();
 
     return () => { supabase.removeChannel(channel); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(filters)]);
+  }, [JSON.stringify(filters), JSON.stringify(location)]);
 
   return { sessions, loading, error, refetch: fetchSessions };
 }

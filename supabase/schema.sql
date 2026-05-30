@@ -1,5 +1,5 @@
 -- ============================================================
--- StudySync Database Schema
+-- StudySync Database Schema v2
 -- Run this in Supabase Dashboard → SQL Editor
 -- ============================================================
 
@@ -9,12 +9,16 @@ create table if not exists public.profiles (
   email text,
   full_name text not null default '',
   age integer,
+  dob date,
+  country text not null default '',
+  state_region text not null default '',
   college text not null default '',
   course text not null default '',
   year_of_study integer,
   subjects text[] not null default '{}',
   bio text not null default '',
   avatar_url text,
+  student_id_url text,
   verification_status text not null default 'none'
     check (verification_status in ('none', 'pending', 'verified', 'rejected')),
   study_streak integer not null default 0,
@@ -23,6 +27,12 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Add new columns if they don't exist yet (safe to run on existing DB)
+alter table public.profiles add column if not exists dob date;
+alter table public.profiles add column if not exists country text not null default '';
+alter table public.profiles add column if not exists state_region text not null default '';
+alter table public.profiles add column if not exists student_id_url text;
 
 -- Auto-create profile on signup
 create or replace function public.handle_new_user()
@@ -73,6 +83,8 @@ create table if not exists public.sessions (
   location_name text,
   location_lat double precision,
   location_lng double precision,
+  country text not null default '',
+  state_region text not null default '',
   start_time timestamptz not null,
   end_time timestamptz not null,
   max_participants integer not null default 4,
@@ -87,10 +99,32 @@ create table if not exists public.sessions (
   created_at timestamptz not null default now()
 );
 
+-- Add location columns to existing sessions table (safe migration)
+alter table public.sessions add column if not exists country text not null default '';
+alter table public.sessions add column if not exists state_region text not null default '';
+
 alter table public.sessions enable row level security;
 
-create policy "Sessions are viewable by everyone"
-  on public.sessions for select using (true);
+-- Drop old open select policy so we can replace with location-filtered one
+drop policy if exists "Sessions are viewable by everyone" on public.sessions;
+
+-- Location-based RLS: users only see sessions in their own country + state
+-- Falls back to showing all if user has no location set (empty string)
+create policy "Sessions visible within same location"
+  on public.sessions for select
+  using (
+    -- Show if viewer has no location set yet (during onboarding)
+    (select country from public.profiles where id = auth.uid()) = ''
+    or
+    -- Show if session has no location (legacy / migration)
+    country = ''
+    or
+    -- Show if country matches
+    (
+      country = (select country from public.profiles where id = auth.uid())
+      and state_region = (select state_region from public.profiles where id = auth.uid())
+    )
+  );
 
 create policy "Authenticated users can create sessions"
   on public.sessions for insert
@@ -200,6 +234,11 @@ insert into storage.buckets (id, name, public)
 values ('avatars', 'avatars', true)
 on conflict do nothing;
 
+insert into storage.buckets (id, name, public)
+values ('student-verification', 'student-verification', false)
+on conflict do nothing;
+
+-- Avatar policies
 create policy "Avatars are publicly viewable"
   on storage.objects for select
   using (bucket_id = 'avatars');
@@ -211,3 +250,12 @@ create policy "Authenticated users can upload avatar"
 create policy "Users can update their own avatar"
   on storage.objects for update
   using (bucket_id = 'avatars' and auth.uid()::text = (storage.foldername(name))[1]);
+
+-- Student verification policies (private bucket)
+create policy "Users can upload their own student ID"
+  on storage.objects for insert
+  with check (bucket_id = 'student-verification' and auth.uid()::text = (storage.foldername(name))[1]);
+
+create policy "Users can view their own student ID"
+  on storage.objects for select
+  using (bucket_id = 'student-verification' and auth.uid()::text = (storage.foldername(name))[1]);

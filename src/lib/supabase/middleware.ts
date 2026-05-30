@@ -25,13 +25,12 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refresh the auth token — do not remove this
   const { data: { user } } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
 
-  // Fully public routes (no auth needed)
-  const publicPaths = ['/', '/login', '/onboarding', '/auth/callback'];
+  // Fully public routes — no auth needed
+  const publicPaths = ['/', '/login', '/signup', '/auth/callback'];
   const isPublicPath = publicPaths.some((p) =>
     pathname === p || pathname.startsWith('/auth/')
   );
@@ -47,7 +46,8 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Redirect authenticated users away from landing/login to feed
+  // Redirect authenticated users on landing/login to feed
+  // But NOT on /signup — they may be completing their profile after Google OAuth
   if (user && (pathname === '/' || pathname === '/login')) {
     const url = request.nextUrl.clone();
     url.pathname = '/feed';

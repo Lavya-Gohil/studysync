@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { type User as SupabaseUser } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { type User } from '@/lib/types';
@@ -10,6 +11,7 @@ interface AuthContextType {
   profile: User | null;
   loading: boolean;
   refreshProfile: () => Promise<void>;
+  signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -17,6 +19,7 @@ const AuthContext = createContext<AuthContextType>({
   profile: null,
   loading: true,
   refreshProfile: async () => {},
+  signOut: async () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -24,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
+  const router = useRouter();
 
   const fetchProfile = async (userId: string) => {
     const { data } = await supabase
@@ -38,15 +42,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (supabaseUser) await fetchProfile(supabaseUser.id);
   };
 
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    setSupabaseUser(null);
+    setProfile(null);
+    router.push('/');
+  };
+
   useEffect(() => {
-    // Get initial session
     supabase.auth.getUser().then(({ data: { user } }) => {
       setSupabaseUser(user);
       if (user) fetchProfile(user.id);
       setLoading(false);
     });
 
-    // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (_event, session) => {
         const user = session?.user ?? null;
@@ -65,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ supabaseUser, profile, loading, refreshProfile }}>
+    <AuthContext.Provider value={{ supabaseUser, profile, loading, refreshProfile, signOut }}>
       {children}
     </AuthContext.Provider>
   );
